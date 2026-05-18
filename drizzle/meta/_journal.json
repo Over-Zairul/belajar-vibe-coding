@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1779096720226,
+      "tag": "0000_lumpy_blizzard",
+      "breakpoints": true
+    }
+  ]
+}
