@@ -85,3 +85,39 @@ export async function loginUser(payload: LoginUserPayload): Promise<string> {
 
   return token;
 }
+
+/**
+ * Retrieves the currently logged-in user profile by session token.
+ * - Joins sessions and users tables.
+ * - Filters by session token.
+ * - Extracts and returns public user profile details.
+ * 
+ * @param token The session token.
+ * @returns The user profile object (id, name, email, createdAt).
+ * @throws Error with message "unauthorized" if token is not found or valid.
+ */
+export async function getCurrentUser(token: string): Promise<{
+  id: number;
+  name: string;
+  email: string;
+  createdAt: Date | null;
+}> {
+  const result = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      createdAt: users.createdAt,
+    })
+    .from(sessions)
+    .innerJoin(users, eq(sessions.userId, users.id))
+    .where(eq(sessions.token, token));
+
+  const [sessionUser] = result;
+
+  if (!sessionUser) {
+    throw new Error("unauthorized");
+  }
+
+  return sessionUser;
+}
