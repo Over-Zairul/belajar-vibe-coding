@@ -1,10 +1,15 @@
 import bcrypt from "bcrypt";
 import { eq } from "drizzle-orm";
 import { db } from "../db";
-import { users } from "../db/schema";
+import { users, sessions } from "../db/schema";
 
 export interface RegisterUserPayload {
   name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginUserPayload {
   email: string;
   password: string;
 }
@@ -39,4 +44,44 @@ export async function registerUser(payload: RegisterUserPayload): Promise<void> 
     email: payload.email,
     password: hashedPassword,
   });
+}
+
+/**
+ * Authenticates a user and creates a session.
+ * - Finds user by email.
+ * - Checks password validity using bcrypt.compare.
+ * - Generates UUID session token.
+ * - Saves session to table.
+ * 
+ * @param payload The login payload containing email and password.
+ * @returns The generated UUID session token.
+ * @throws Error with message "Email atau password salah" if credentials are invalid.
+ */
+export async function loginUser(payload: LoginUserPayload): Promise<string> {
+  // Find user by email
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.email, payload.email));
+
+  if (!user) {
+    throw new Error("Email atau password salah");
+  }
+
+  // Check password match
+  const isMatch = await bcrypt.compare(payload.password, user.password);
+  if (!isMatch) {
+    throw new Error("Email atau password salah");
+  }
+
+  // Generate UUID token
+  const token = crypto.randomUUID();
+
+  // Create session
+  await db.insert(sessions).values({
+    token,
+    userId: user.id,
+  });
+
+  return token;
 }
