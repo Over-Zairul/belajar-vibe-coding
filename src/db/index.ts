@@ -7,4 +7,4 @@ const connectionString = process.env.DATABASE_URL || "mysql://root:@127.0.0.1:33
 // Create the connection pool
 const poolConnection = mysql.createPool(connectionString);
 
-export const db = drizzle(poolConnection, { schema });
+export const db = drizzle(poolConnection, { schema, mode: "default" });

@@ -1,6 +1,5 @@
-import { Elysia, t } from "elysia";
-import { db } from "./db";
-import { users } from "./db/schema";
+import { Elysia } from "elysia";
+import { usersRoute } from "./routes/users-route";
 
 const app = new Elysia()
   // Healthcheck endpoint
@@ -10,49 +9,8 @@ const app = new Elysia()
     timestamp: new Date().toISOString(),
   }))
   
-  // Get all users
-  .get("/users", async () => {
-    try {
-      const allUsers = await db.select().from(users);
-      return {
-        success: true,
-        data: allUsers,
-      };
-    } catch (error: any) {
-      return {
-        success: false,
-        message: "Failed to fetch users from database",
-        error: error.message,
-      };
-    }
-  })
-  
-  // Create user (for verification/testing purposes)
-  .post("/users", async ({ body }) => {
-    try {
-      const [result] = await db.insert(users).values({
-        name: body.name,
-        email: body.email,
-      });
-      
-      return {
-        success: true,
-        message: "User created successfully",
-        insertId: result.insertId,
-      };
-    } catch (error: any) {
-      return {
-        success: false,
-        message: "Failed to create user",
-        error: error.message,
-      };
-    }
-  }, {
-    body: t.Object({
-      name: t.String(),
-      email: t.String(),
-    })
-  })
+  // Use user routes
+  .use(usersRoute)
   .listen(process.env.PORT || 3000);
 
 console.log(
