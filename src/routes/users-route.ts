@@ -1,5 +1,5 @@
 import { Elysia, t } from "elysia";
-import { registerUser } from "../services/users-services";
+import { registerUser, loginUser } from "../services/users-services";
 
 export const usersRoute = new Elysia({ prefix: "/api" })
   .post(
@@ -20,6 +20,28 @@ export const usersRoute = new Elysia({ prefix: "/api" })
     {
       body: t.Object({
         name: t.String(),
+        email: t.String(),
+        password: t.String(),
+      }),
+    }
+  )
+  .post(
+    "/users/login",
+    async ({ body, set }) => {
+      try {
+        const token = await loginUser(body);
+        return { data: token };
+      } catch (error: any) {
+        if (error.message === "Email atau password salah") {
+          set.status = 400;
+          return { error: "Email atau password salah" };
+        }
+        set.status = 500;
+        return { error: "Internal Server Error", message: error.message };
+      }
+    },
+    {
+      body: t.Object({
         email: t.String(),
         password: t.String(),
       }),
